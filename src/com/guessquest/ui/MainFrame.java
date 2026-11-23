@@ -83,15 +83,20 @@ public class MainFrame extends JFrame implements GameClient.ClientListener {
         List<Image> icons = new ArrayList<>();
 
         for (int size : sizes) {
-            String resourcePath = "/resources/icons/icon-" + size + ".png";
-            try (InputStream is = getClass().getResourceAsStream(resourcePath)) {
-                if (is != null) {
-                    BufferedImage img = ImageIO.read(is);
+            String pathBranding = "/resources/branding/icon-" + size + ".png";
+            String pathIcons = "/resources/icons/icon-" + size + ".png";
+            InputStream is = getClass().getResourceAsStream(pathBranding);
+            if (is == null) {
+                is = getClass().getResourceAsStream(pathIcons);
+            }
+            if (is != null) {
+                try (InputStream stream = is) {
+                    BufferedImage img = ImageIO.read(stream);
                     if (img != null) {
                         icons.add(img);
                     }
-                }
-            } catch (Exception ignored) {}
+                } catch (Exception ignored) {}
+            }
         }
 
         if (!icons.isEmpty()) {

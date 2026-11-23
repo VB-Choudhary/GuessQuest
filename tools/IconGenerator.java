@@ -54,6 +54,17 @@ public class IconGenerator {
             ImageIO.write(logo, "PNG", logoPath.toFile());
             System.out.println("  -> Created brand logo banner: logo.png (440x120)");
 
+            // Also mirror brand assets to resources/branding for packaging
+            Path brandingDir = Paths.get("resources", "branding");
+            Files.createDirectories(brandingDir);
+            Files.copy(icoPath, brandingDir.resolve("guessquest.ico"), StandardCopyOption.REPLACE_EXISTING);
+            Files.copy(logoPath, brandingDir.resolve("logo.png"), StandardCopyOption.REPLACE_EXISTING);
+            for (int size : sizes) {
+                Path src = outputDir.resolve("icon-" + size + ".png");
+                Files.copy(src, brandingDir.resolve("icon-" + size + ".png"), StandardCopyOption.REPLACE_EXISTING);
+            }
+            System.out.println("  -> Mirrored all brand assets to: resources/branding");
+
             System.out.println("[IconGenerator] All visual assets generated successfully.");
         } catch (Exception ex) {
             System.err.println("[IconGenerator ERROR] Failed to generate visual assets: " + ex.getMessage());

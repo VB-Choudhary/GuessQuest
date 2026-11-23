@@ -24,8 +24,10 @@ public class StartPanel extends JPanel {
 
     private void loadLogo() {
         try {
-            // Check classpath first
-            InputStream is = getClass().getResourceAsStream("/resources/icons/logo.png");
+            InputStream is = getClass().getResourceAsStream("/resources/branding/logo.png");
+            if (is == null) {
+                is = getClass().getResourceAsStream("/resources/icons/logo.png");
+            }
             if (is != null) {
                 logoImage = ImageIO.read(is);
             }

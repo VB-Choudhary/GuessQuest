@@ -106,10 +106,12 @@ echo.
 REM --- 6. Copy Resources to Output Classes ---
 echo [3/3] Syncing runtime resources...
 xcopy /E /I /Y "resources" "out\classes\resources" >nul
+if not exist "out\classes\data" mkdir "out\classes\data"
+copy /Y "data\words.txt" "out\classes\data\words.txt" >nul
 if %ERRORLEVEL% neq 0 (
     echo [WARNING] Failed to copy resources directory.
 ) else (
-    echo [OK] Resources copied to out\classes\resources\
+    echo [OK] Resources and words database copied to out\classes\
 )
 
 echo.

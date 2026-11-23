@@ -1,6 +1,8 @@
 package com.guessquest.game;
 
+import com.guessquest.persistence.SettingsStore;
 import java.io.BufferedReader;
+import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -44,9 +46,23 @@ public class WordRepository {
     private void loadWords() {
         boolean loaded = false;
 
-        // 1. Try reading from filesystem: data/words.txt
+        // 1. Try reading from %APPDATA%\GuessQuest\words.txt
+        Path appDataWords = SettingsStore.getAppDataDirectory().resolve("words.txt");
+        if (Files.exists(appDataWords)) {
+            try (BufferedReader reader = Files.newBufferedReader(appDataWords, StandardCharsets.UTF_8)) {
+                parseReader(reader);
+                if (!words.isEmpty()) {
+                    loaded = true;
+                    System.out.println("[WordRepository] Loaded " + words.size() + " words from " + appDataWords.toAbsolutePath());
+                }
+            } catch (Exception e) {
+                System.err.println("[WordRepository] Could not read " + appDataWords + ": " + e.getMessage());
+            }
+        }
+
+        // 2. Try reading from filesystem: data/words.txt
         Path filePath = Paths.get("data", "words.txt");
-        if (Files.exists(filePath)) {
+        if (!loaded && Files.exists(filePath)) {
             try (BufferedReader reader = Files.newBufferedReader(filePath, StandardCharsets.UTF_8)) {
                 parseReader(reader);
                 if (!words.isEmpty()) {
@@ -58,16 +74,22 @@ public class WordRepository {
             }
         }
 
-        // 2. Try loading from classpath
+        // 3. Try loading from classpath and extract to %APPDATA%\GuessQuest\words.txt
         if (!loaded) {
             try (InputStream is = getClass().getResourceAsStream("/data/words.txt")) {
                 if (is != null) {
-                    try (BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
+                    byte[] bytes = is.readAllBytes();
+                    try (BufferedReader reader = new BufferedReader(new InputStreamReader(new ByteArrayInputStream(bytes), StandardCharsets.UTF_8))) {
                         parseReader(reader);
                         if (!words.isEmpty()) {
                             loaded = true;
                             System.out.println("[WordRepository] Loaded " + words.size() + " words from classpath.");
                         }
+                    }
+                    // Copy to %APPDATA%\GuessQuest\words.txt for user customization
+                    if (!Files.exists(appDataWords)) {
+                        Files.write(appDataWords, bytes);
+                        System.out.println("[WordRepository] Extracted default words.txt to " + appDataWords.toAbsolutePath());
                     }
                 }
             } catch (Exception e) {
