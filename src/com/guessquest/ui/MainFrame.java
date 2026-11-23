@@ -26,6 +26,7 @@ public class MainFrame extends JFrame implements GameClient.ClientListener {
     public static final String SCREEN_HOST_DASHBOARD = "HOST_DASHBOARD";
     public static final String SCREEN_LOBBY          = "LOBBY";
     public static final String SCREEN_GAME           = "GAME";
+    public static final String SCREEN_WINNER         = "WINNER";
 
     private final CardLayout cardLayout = new CardLayout();
     private final JPanel containerPanel = new JPanel(cardLayout);
@@ -36,6 +37,7 @@ public class MainFrame extends JFrame implements GameClient.ClientListener {
     private HostDashboardPanel hostDashboardPanel;
     private LobbyPanel lobbyPanel;
     private GamePanel gamePanel;
+    private WinnerPanel winnerPanel;
 
     private GameServer activeServer;
     private GameClient activeClient;
@@ -61,6 +63,7 @@ public class MainFrame extends JFrame implements GameClient.ClientListener {
         hostDashboardPanel = new HostDashboardPanel(this);
         lobbyPanel = new LobbyPanel(this);
         gamePanel = new GamePanel(this);
+        winnerPanel = new WinnerPanel(this);
 
         containerPanel.setBackground(Theme.BG_PRIMARY);
         containerPanel.add(startPanel, SCREEN_START);
@@ -69,6 +72,7 @@ public class MainFrame extends JFrame implements GameClient.ClientListener {
         containerPanel.add(hostDashboardPanel, SCREEN_HOST_DASHBOARD);
         containerPanel.add(lobbyPanel, SCREEN_LOBBY);
         containerPanel.add(gamePanel, SCREEN_GAME);
+        containerPanel.add(winnerPanel, SCREEN_WINNER);
 
         add(containerPanel, BorderLayout.CENTER);
         showScreen(SCREEN_START);
@@ -146,6 +150,7 @@ public class MainFrame extends JFrame implements GameClient.ClientListener {
                     this.activeClient = client;
                     lobbyPanel.setClient(client);
                     gamePanel.setClient(client);
+                    winnerPanel.setClient(client);
                     showScreen(SCREEN_LOBBY);
                 });
 
@@ -211,6 +216,13 @@ public class MainFrame extends JFrame implements GameClient.ClientListener {
             case ROUND_END:
                 if (message.getPayload() instanceof RoundEndInfo) {
                     gamePanel.onRoundEnd((RoundEndInfo) message.getPayload());
+                }
+                break;
+
+            case MATCH_OVER:
+                if (message.getPayload() instanceof MatchResult) {
+                    winnerPanel.onMatchOver((MatchResult) message.getPayload());
+                    showScreen(SCREEN_WINNER);
                 }
                 break;
 

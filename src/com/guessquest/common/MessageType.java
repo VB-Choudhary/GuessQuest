@@ -27,6 +27,11 @@ public enum MessageType {
     PLAYER_SOLVED,
     ROUND_END,
 
+    // Match Conclusion & Play Again
+    MATCH_OVER,
+    PLAY_AGAIN_REQUEST,
+    PLAY_AGAIN_SYNC,
+
     // Connection Health & Lifecycle
     PING,
     PONG,

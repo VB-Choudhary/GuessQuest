@@ -279,24 +279,30 @@ public class GamePanel extends JPanel {
         if (solvers.isEmpty()) {
             sb.append("No players solved this round.\n");
         } else {
-            sb.append("Solvers:\n");
+            sb.append("Round Solvers:\n");
             for (PlayerInfo p : solvers) {
                 sb.append("  #").append(p.getSolveRank()).append(" - ").append(p.getUsername())
                         .append(" (").append(String.format("%.1f", p.getSolveTimeSeconds())).append("s)\n");
             }
         }
 
+        if (endInfo.getLeaderboardSnapshot() != null) {
+            sb.append("\n--- Current Tournament Standings ---\n");
+            int rank = 1;
+            for (com.guessquest.game.PlayerScore ps : endInfo.getLeaderboardSnapshot().getStandings()) {
+                sb.append("  #").append(rank++).append("  ").append(ps.getUsername())
+                        .append(" — Total: ").append(ps.getTotalScore()).append(" pts")
+                        .append(" (This Round: +").append(ps.getLastRoundBreakdown().getTotalPoints()).append(" pts)\n");
+            }
+        }
+
         if (endInfo.isHasNextRound()) {
             sb.append("\nNext round starting in 5 seconds...");
         } else {
-            sb.append("\nAll rounds complete! Returning to lobby...");
+            sb.append("\nAll rounds complete! Announcing champion...");
         }
 
-        JOptionPane.showMessageDialog(this, sb.toString(), "Round Summary", JOptionPane.INFORMATION_MESSAGE);
-
-        if (!endInfo.isHasNextRound()) {
-            mainFrame.showScreen(MainFrame.SCREEN_LOBBY);
-        }
+        JOptionPane.showMessageDialog(this, sb.toString(), "Round " + endInfo.getRoundNumber() + " Summary", JOptionPane.INFORMATION_MESSAGE);
     }
 
     private void handleSubmitGuess() {

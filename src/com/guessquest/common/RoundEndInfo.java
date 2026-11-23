@@ -1,11 +1,12 @@
 package com.guessquest.common;
 
+import com.guessquest.game.Leaderboard;
 import java.io.Serializable;
 import java.util.List;
 
 /**
  * Public summary broadcast to all players when a round terminates.
- * Formally reveals the secret target that was concealed during the round.
+ * Formally reveals the secret target and delivers the current leaderboard standings.
  */
 public class RoundEndInfo implements Serializable {
 
@@ -16,13 +17,17 @@ public class RoundEndInfo implements Serializable {
     private final String reason;
     private final List<PlayerInfo> solvers;
     private final boolean hasNextRound;
+    private final Leaderboard.LeaderboardSnapshot leaderboardSnapshot;
 
-    public RoundEndInfo(int roundNumber, String secretAnswer, String reason, List<PlayerInfo> solvers, boolean hasNextRound) {
+    public RoundEndInfo(int roundNumber, String secretAnswer, String reason,
+                        List<PlayerInfo> solvers, boolean hasNextRound,
+                        Leaderboard.LeaderboardSnapshot leaderboardSnapshot) {
         this.roundNumber = roundNumber;
         this.secretAnswer = secretAnswer;
         this.reason = reason;
         this.solvers = solvers;
         this.hasNextRound = hasNextRound;
+        this.leaderboardSnapshot = leaderboardSnapshot;
     }
 
     public int getRoundNumber() {
@@ -43,6 +48,10 @@ public class RoundEndInfo implements Serializable {
 
     public boolean isHasNextRound() {
         return hasNextRound;
+    }
+
+    public Leaderboard.LeaderboardSnapshot getLeaderboardSnapshot() {
+        return leaderboardSnapshot;
     }
 
     @Override

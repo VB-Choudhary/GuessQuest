@@ -74,26 +74,31 @@ public class StartPanel extends JPanel {
         gbc.insets = new Insets(20, 20, 15, 20);
         JPanel card = Theme.createCardPanel();
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
-        card.setPreferredSize(new Dimension(320, 240));
+        card.setPreferredSize(new Dimension(320, 290));
 
         JButton hostBtn = Theme.createPrimaryButton("Host Game");
         hostBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
-        hostBtn.setMaximumSize(new Dimension(260, 42));
+        hostBtn.setMaximumSize(new Dimension(260, 40));
         hostBtn.addActionListener(e -> mainFrame.showScreen(MainFrame.SCREEN_HOST));
 
         JButton joinBtn = Theme.createPrimaryButton("Join Game");
         joinBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
-        joinBtn.setMaximumSize(new Dimension(260, 42));
+        joinBtn.setMaximumSize(new Dimension(260, 40));
         joinBtn.addActionListener(e -> mainFrame.showScreen(MainFrame.SCREEN_JOIN));
+
+        JButton historyBtn = Theme.createSecondaryButton("Match Records & Scores");
+        historyBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
+        historyBtn.setMaximumSize(new Dimension(260, 38));
+        historyBtn.addActionListener(e -> new HistoryDialog(mainFrame).setVisible(true));
 
         JButton aboutBtn = Theme.createSecondaryButton("About Quest");
         aboutBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
-        aboutBtn.setMaximumSize(new Dimension(260, 40));
+        aboutBtn.setMaximumSize(new Dimension(260, 38));
         aboutBtn.addActionListener(e -> new AboutDialog(mainFrame).setVisible(true));
 
         JButton exitBtn = Theme.createSecondaryButton("Exit");
         exitBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
-        exitBtn.setMaximumSize(new Dimension(260, 40));
+        exitBtn.setMaximumSize(new Dimension(260, 38));
         exitBtn.addActionListener(e -> {
             int confirm = JOptionPane.showConfirmDialog(
                     mainFrame,
@@ -108,11 +113,13 @@ public class StartPanel extends JPanel {
 
         card.add(Box.createVerticalGlue());
         card.add(hostBtn);
-        card.add(Box.createVerticalStrut(12));
+        card.add(Box.createVerticalStrut(10));
         card.add(joinBtn);
-        card.add(Box.createVerticalStrut(12));
+        card.add(Box.createVerticalStrut(10));
+        card.add(historyBtn);
+        card.add(Box.createVerticalStrut(10));
         card.add(aboutBtn);
-        card.add(Box.createVerticalStrut(12));
+        card.add(Box.createVerticalStrut(10));
         card.add(exitBtn);
         card.add(Box.createVerticalGlue());
 

@@ -1,5 +1,6 @@
 package com.guessquest.ui;
 
+import com.guessquest.persistence.SettingsStore;
 import com.guessquest.util.Validator;
 import java.awt.*;
 import javax.swing.*;
@@ -7,7 +8,7 @@ import javax.swing.border.EmptyBorder;
 
 /**
  * Screen for configuring and starting the authoritative game server.
- * Default port: 5294 (incorporating Roll No 294).
+ * Default port: 5294 (incorporating Roll No 294). Automatically persists port.
  */
 public class HostSetupPanel extends JPanel {
 
@@ -56,10 +57,12 @@ public class HostSetupPanel extends JPanel {
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
         card.setPreferredSize(new Dimension(380, 280));
 
+        int savedPort = SettingsStore.getPort(5294);
+
         // Port Input Field
         JLabel portLabel = Theme.createInputLabel("Server Listening Port (1024 - 65535):");
         portLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        portField = Theme.createTextField("5294"); // Roll 294 embedded
+        portField = Theme.createTextField(String.valueOf(savedPort));
         portField.setAlignmentX(Component.LEFT_ALIGNMENT);
         portField.setMaximumSize(new Dimension(330, 38));
 
@@ -123,6 +126,7 @@ public class HostSetupPanel extends JPanel {
         }
 
         int port = Integer.parseInt(portText.trim());
+        SettingsStore.saveSettings(null, null, port);
         mainFrame.startServerAndOpenDashboard(port);
     }
 

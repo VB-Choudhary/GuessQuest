@@ -1,11 +1,13 @@
 package com.guessquest.ui;
 
+import com.guessquest.persistence.SettingsStore;
 import com.guessquest.util.Validator;
 import java.awt.*;
 import javax.swing.*;
 
 /**
  * Screen for client players to enter credentials and target server address.
+ * Automatically persists and pre-populates previous connection parameters.
  */
 public class JoinPanel extends JPanel {
 
@@ -59,10 +61,15 @@ public class JoinPanel extends JPanel {
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
         card.setPreferredSize(new Dimension(380, 370));
 
+        // Load persisted settings
+        String savedUsername = SettingsStore.getUsername("Player_294");
+        String savedHost = SettingsStore.getHost("127.0.0.1");
+        int savedPort = SettingsStore.getPort(5294);
+
         // Username Field
         JLabel userLabel = Theme.createInputLabel("Player Handle / Username (3-16 chars):");
         userLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        usernameField = Theme.createTextField("Player_294");
+        usernameField = Theme.createTextField(savedUsername);
         usernameField.setAlignmentX(Component.LEFT_ALIGNMENT);
         usernameField.setMaximumSize(new Dimension(330, 38));
         usernameErrorLabel = Theme.createErrorLabel();
@@ -78,7 +85,7 @@ public class JoinPanel extends JPanel {
         // Server Host Field
         JLabel hostLabel = Theme.createInputLabel("Server IP Address or Hostname:");
         hostLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        hostField = Theme.createTextField("127.0.0.1");
+        hostField = Theme.createTextField(savedHost);
         hostField.setAlignmentX(Component.LEFT_ALIGNMENT);
         hostField.setMaximumSize(new Dimension(330, 38));
         hostErrorLabel = Theme.createErrorLabel();
@@ -94,7 +101,7 @@ public class JoinPanel extends JPanel {
         // Server Port Field
         JLabel portLabel = Theme.createInputLabel("Server Port (1024 - 65535):");
         portLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        portField = Theme.createTextField("5294");
+        portField = Theme.createTextField(String.valueOf(savedPort));
         portField.setAlignmentX(Component.LEFT_ALIGNMENT);
         portField.setMaximumSize(new Dimension(330, 38));
         portErrorLabel = Theme.createErrorLabel();
@@ -166,6 +173,7 @@ public class JoinPanel extends JPanel {
         }
 
         int port = Integer.parseInt(portStr.trim());
+        SettingsStore.saveSettings(username.trim(), host.trim(), port);
         mainFrame.connectClient(host.trim(), port, username.trim());
     }
 

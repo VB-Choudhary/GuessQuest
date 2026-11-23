@@ -130,6 +130,7 @@ public class GameServer {
         PlayerInfo removed = lobby.removePlayer(handler.getId());
         if (removed != null) {
             log("Player '" + removed.getUsername() + "' left the lobby.");
+            roundManager.onPlayerDisconnected(removed.getUsername());
             broadcastLobbyUpdate();
         }
     }
@@ -176,6 +177,13 @@ public class GameServer {
                             targetHandler.close();
                             log("Host kicked player '" + targetUser + "'.");
                         }
+                    }
+                    break;
+
+                case PLAY_AGAIN_REQUEST:
+                    if (handler.getId().equals(lobby.getHostId())) {
+                        log("Host initiated Play Again. Restarting match...");
+                        roundManager.restartMatch();
                     }
                     break;
 

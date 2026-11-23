@@ -159,6 +159,7 @@ public class NetworkLobbyIntegrationTest {
         RoundEndInfo endInfo = receivedEnd.get();
         System.out.println("  -> Round Ended. Revealed secret answer: " + endInfo.getSecretAnswer());
         assertTrue(endInfo.getSecretAnswer().equals(secretAnswer), "Secret answer must match server target");
+        assertTrue(endInfo.getLeaderboardSnapshot() != null, "Leaderboard snapshot must be attached");
         System.out.println("[Test 5 PASS] Number mode full round completed.");
     }
 
