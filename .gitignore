@@ -1,0 +1,20 @@
+# Build outputs
+out/
+bin/
+*.class
+
+# Logs and runtime data
+*.log
+data/temp/
+
+# Packaging and installer output
+installer/
+dist/
+
+# IDE configurations
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
