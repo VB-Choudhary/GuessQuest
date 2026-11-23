@@ -87,8 +87,8 @@ echo [OK] Branding assets generated in resources\icons\
 echo.
 
 REM --- 5. Compile Application Source Code ---
-echo [2/3] Compiling GuessQuest source code...
-dir /s /b "src\*.java" > "out\sources.txt"
+echo [2/3] Compiling GuessQuest source code and test harnesses...
+dir /s /b "src\*.java" "test\*.java" > "out\sources.txt"
 if %ERRORLEVEL% neq 0 (
     echo [ERROR] No Java source files found in src\
     exit /b 1

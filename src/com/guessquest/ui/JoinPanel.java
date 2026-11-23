@@ -165,17 +165,8 @@ public class JoinPanel extends JPanel {
             return;
         }
 
-        // All inputs are valid
-        JOptionPane.showMessageDialog(
-                this,
-                "Credentials & Target Validated!\n\n" +
-                "• Player: " + username.trim() + "\n" +
-                "• Target Host: " + host.trim() + "\n" +
-                "• Port: " + portStr.trim() + "\n\n" +
-                "[Phase 1 Verified]\n" +
-                "TCP Client Socket connection will be established in Phase 2.",
-                "Validation Passed",
-                JOptionPane.INFORMATION_MESSAGE);
+        int port = Integer.parseInt(portStr.trim());
+        mainFrame.connectClient(host.trim(), port, username.trim());
     }
 
     private void clearErrors() {

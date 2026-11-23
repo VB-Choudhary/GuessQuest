@@ -122,14 +122,8 @@ public class HostSetupPanel extends JPanel {
             return;
         }
 
-        // Successful validation in Phase 1
-        JOptionPane.showMessageDialog(
-                this,
-                "Port " + portText.trim() + " validated successfully!\n\n" +
-                "[Phase 1 Verified]\n" +
-                "Server socket listener and lobby threads will be wired in Phase 2.",
-                "Server Configuration Ready",
-                JOptionPane.INFORMATION_MESSAGE);
+        int port = Integer.parseInt(portText.trim());
+        mainFrame.startServerAndOpenDashboard(port);
     }
 
     private void clearErrors() {
