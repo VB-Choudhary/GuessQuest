@@ -41,6 +41,9 @@ public class MainFrame extends JFrame implements GameClient.ClientListener {
 
     private GameServer activeServer;
     private GameClient activeClient;
+    private String activeHostUsername = "Host_294";
+    private String currentTitleUsername;
+    private Boolean currentTitleIsHost;
 
     public MainFrame() {
         super("GuessQuest — Multiplayer Number & Word Game (Roll 294)");
@@ -105,18 +108,38 @@ public class MainFrame extends JFrame implements GameClient.ClientListener {
     }
 
     public void showScreen(String screenName) {
+        if (SCREEN_START.equals(screenName)) {
+            setTitle("GuessQuest — Multiplayer Number & Word Game (Roll 294)");
+            currentTitleUsername = null;
+            currentTitleIsHost = null;
+        } else if (currentTitleUsername != null && currentTitleIsHost != null) {
+            updateWindowTitle(currentTitleUsername, currentTitleIsHost);
+        }
         cardLayout.show(containerPanel, screenName);
     }
 
-    /**
-     * Initializes and starts the authoritative GameServer on the chosen port.
-     */
+    public void updateWindowTitle(String username, boolean isHost) {
+        this.currentTitleUsername = username;
+        this.currentTitleIsHost = isHost;
+        String role = isHost ? "HOST" : "PLAYER";
+        setTitle("GuessQuest - " + username + " [" + role + "]");
+    }
+
     public void startServerAndOpenDashboard(int port) {
+        startServerAndOpenDashboard(port, "Host_294");
+    }
+
+    /**
+     * Initializes and starts the authoritative GameServer on the chosen port with designated host.
+     */
+    public void startServerAndOpenDashboard(int port, String hostUsername) {
         try {
+            this.activeHostUsername = (hostUsername != null && !hostUsername.isBlank()) ? hostUsername.trim() : "Host_294";
             if (activeServer != null && activeServer.isRunning()) {
                 activeServer.stop();
             }
             activeServer = new GameServer(port);
+            activeServer.setDesignatedHostUsername(this.activeHostUsername);
             activeServer.start();
 
             hostDashboardPanel.setServer(activeServer);
@@ -134,7 +157,7 @@ public class MainFrame extends JFrame implements GameClient.ClientListener {
      * Connects the local host player to their own running server instance.
      */
     public void connectAsHostPlayer(int port) {
-        connectClient("127.0.0.1", port, "Host_294");
+        connectClient("127.0.0.1", port, activeHostUsername);
     }
 
     /**
@@ -153,6 +176,7 @@ public class MainFrame extends JFrame implements GameClient.ClientListener {
 
                 SwingUtilities.invokeLater(() -> {
                     this.activeClient = client;
+                    updateWindowTitle(localPlayer.getUsername(), localPlayer.isHost());
                     lobbyPanel.setClient(client);
                     gamePanel.setClient(client);
                     winnerPanel.setClient(client);
@@ -180,6 +204,15 @@ public class MainFrame extends JFrame implements GameClient.ClientListener {
             case LOBBY_UPDATE:
                 if (message.getPayload() instanceof GameServer.LobbySnapshot) {
                     GameServer.LobbySnapshot snapshot = (GameServer.LobbySnapshot) message.getPayload();
+                    if (activeClient != null) {
+                        for (PlayerInfo p : snapshot.getPlayers()) {
+                            if (p.getUsername().equalsIgnoreCase(activeClient.getUsername())) {
+                                activeClient.setLocalPlayer(p);
+                                updateWindowTitle(p.getUsername(), p.isHost());
+                                break;
+                            }
+                        }
+                    }
                     lobbyPanel.updateLobbyState(snapshot);
                     if (hostDashboardPanel != null) {
                         hostDashboardPanel.refreshPlayerList(snapshot.getPlayers());

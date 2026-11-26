@@ -13,6 +13,8 @@ import javax.swing.border.EmptyBorder;
 public class HostSetupPanel extends JPanel {
 
     private final MainFrame mainFrame;
+    private JTextField hostHandleField;
+    private JLabel hostHandleErrorLabel;
     private JTextField portField;
     private JLabel portErrorLabel;
 
@@ -55,9 +57,27 @@ public class HostSetupPanel extends JPanel {
         gbc.gridy++;
         JPanel card = Theme.createCardPanel();
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
-        card.setPreferredSize(new Dimension(380, 280));
+        card.setPreferredSize(new Dimension(380, 360));
 
+        String savedHandle = SettingsStore.getUsername("Host_294");
         int savedPort = SettingsStore.getPort(5294);
+
+        // Host Handle Input Field
+        JLabel handleLabel = Theme.createInputLabel("Host Player Handle (3-16 chars):");
+        handleLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        hostHandleField = Theme.createTextField(savedHandle != null && !savedHandle.isBlank() ? savedHandle : "Host_294");
+        hostHandleField.setAlignmentX(Component.LEFT_ALIGNMENT);
+        hostHandleField.setMaximumSize(new Dimension(330, 38));
+
+        hostHandleErrorLabel = Theme.createErrorLabel();
+        hostHandleErrorLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        card.add(handleLabel);
+        card.add(Box.createVerticalStrut(4));
+        card.add(hostHandleField);
+        card.add(Box.createVerticalStrut(2));
+        card.add(hostHandleErrorLabel);
+        card.add(Box.createVerticalStrut(10));
 
         // Port Input Field
         JLabel portLabel = Theme.createInputLabel("Server Listening Port (1024 - 65535):");
@@ -70,11 +90,11 @@ public class HostSetupPanel extends JPanel {
         portErrorLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         card.add(portLabel);
-        card.add(Box.createVerticalStrut(6));
-        card.add(portField);
         card.add(Box.createVerticalStrut(4));
+        card.add(portField);
+        card.add(Box.createVerticalStrut(2));
         card.add(portErrorLabel);
-        card.add(Box.createVerticalStrut(12));
+        card.add(Box.createVerticalStrut(10));
 
         // Mode Preview Badges
         JLabel modeLabel = Theme.createInputLabel("Supported Game Modes (Phase 2):");
@@ -89,7 +109,7 @@ public class HostSetupPanel extends JPanel {
         badgeRow.add(createPill("2. Guess the Word"));
         card.add(badgeRow);
 
-        card.add(Box.createVerticalStrut(24));
+        card.add(Box.createVerticalStrut(16));
 
         // Action Buttons Row
         JPanel btnRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 14, 0));
@@ -116,21 +136,29 @@ public class HostSetupPanel extends JPanel {
 
     private void handleLaunchServer() {
         clearErrors();
-        String portText = portField.getText();
-        Validator.ValidationResult result = Validator.validatePort(portText);
+        String handleText = hostHandleField.getText().trim();
+        Validator.ValidationResult handleResult = Validator.validateUsername(handleText);
+        if (!handleResult.isValid()) {
+            hostHandleErrorLabel.setText(handleResult.getMessage());
+            hostHandleField.requestFocusInWindow();
+            return;
+        }
 
-        if (!result.isValid()) {
-            portErrorLabel.setText(result.getMessage());
+        String portText = portField.getText();
+        Validator.ValidationResult portResult = Validator.validatePort(portText);
+        if (!portResult.isValid()) {
+            portErrorLabel.setText(portResult.getMessage());
             portField.requestFocusInWindow();
             return;
         }
 
         int port = Integer.parseInt(portText.trim());
-        SettingsStore.saveSettings(null, null, port);
-        mainFrame.startServerAndOpenDashboard(port);
+        SettingsStore.saveSettings(handleText, null, port);
+        mainFrame.startServerAndOpenDashboard(port, handleText);
     }
 
     private void clearErrors() {
+        hostHandleErrorLabel.setText(" ");
         portErrorLabel.setText(" ");
     }
 

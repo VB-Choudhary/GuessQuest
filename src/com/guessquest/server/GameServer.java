@@ -69,6 +69,10 @@ public class GameServer {
         this.roundManager = new RoundManager(this, wordRepository);
     }
 
+    public void setDesignatedHostUsername(String username) {
+        lobby.setDesignatedHostUsername(username);
+    }
+
     public synchronized void start() throws IOException {
         if (running) {
             return;

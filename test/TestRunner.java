@@ -39,6 +39,7 @@ public class TestRunner {
                 ValidatorTest.class,
                 WordRepositoryTest.class,
                 PersistenceTest.class,
+                LobbyTest.class,
                 NetworkLobbyIntegrationTest.class
         };
 

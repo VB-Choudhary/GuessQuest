@@ -24,6 +24,9 @@ public final class Theme {
     public static final Color ACCENT_LIME_HOVER = new Color(0xC9, 0xF8, 0x5E);
     public static final Color ACCENT_LIME_PRESS = new Color(0x9E, 0xD4, 0x2C);
 
+    public static final Color ACCENT_GOLD       = new Color(0xFF, 0xB7, 0x03); // Warm Gold / Amber (Host Badge)
+    public static final Color ACCENT_GOLD_HOVER = new Color(0xFF, 0xC6, 0x33);
+
     public static final Color TEXT_WHITE        = new Color(0xF5, 0xFA, 0xFF); // Primary White
     public static final Color TEXT_MUTED        = new Color(0x8E, 0xAF, 0xCE); // Slate Subtitles
     public static final Color ERROR_CORAL       = new Color(0xFF, 0x6B, 0x6B); // Validation Red

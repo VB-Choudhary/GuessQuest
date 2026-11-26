@@ -108,6 +108,7 @@ public class ClientHandler implements Runnable {
             return;
         }
         try {
+            out.reset(); // Crucial: Resets ObjectOutputStream cache to ensure fresh serialization of updated states
             out.writeObject(message);
             out.flush();
         } catch (IOException e) {
@@ -119,6 +120,7 @@ public class ClientHandler implements Runnable {
     }
 
     private synchronized void sendDirect(Message message) throws IOException {
+        out.reset();
         out.writeObject(message);
         out.flush();
     }

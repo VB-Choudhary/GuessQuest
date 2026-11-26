@@ -19,13 +19,25 @@ public class PlayerInfo implements Serializable {
     private double solveTimeSeconds;
 
     public PlayerInfo(String id, String username, boolean isHost) {
+        this(id, username, isHost, isHost);
+    }
+
+    public PlayerInfo(String id, String username, boolean isHost, boolean isReady) {
         this.id = id;
         this.username = username;
         this.isHost = isHost;
-        this.isReady = isHost; // Host is automatically considered ready
+        this.isReady = isReady;
         this.isSolved = false;
         this.solveRank = 0;
         this.solveTimeSeconds = 0.0;
+    }
+
+    public PlayerInfo copy() {
+        PlayerInfo copy = new PlayerInfo(id, username, isHost, isReady);
+        copy.setSolved(isSolved);
+        copy.setSolveRank(solveRank);
+        copy.setSolveTimeSeconds(solveTimeSeconds);
+        return copy;
     }
 
     public String getId() {

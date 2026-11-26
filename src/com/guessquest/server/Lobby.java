@@ -13,12 +13,37 @@ public class Lobby {
 
     private final Map<String, PlayerInfo> players = new LinkedHashMap<>();
     private String hostId;
+    private String designatedHostUsername;
     private GameSettings settings = new GameSettings();
     private boolean gameInProgress = false;
+
+    public synchronized void setDesignatedHostUsername(String designatedHostUsername) {
+        this.designatedHostUsername = designatedHostUsername;
+        if (designatedHostUsername != null && !designatedHostUsername.isBlank()) {
+            for (PlayerInfo p : players.values()) {
+                if (p.getUsername().equalsIgnoreCase(designatedHostUsername.trim())) {
+                    this.hostId = p.getId();
+                    p.setHost(true);
+                    p.setReady(true);
+                } else {
+                    p.setHost(false);
+                }
+            }
+        }
+    }
+
+    public synchronized String getDesignatedHostUsername() {
+        return designatedHostUsername;
+    }
+
+    public synchronized boolean isHostPresent() {
+        return hostId != null && players.containsKey(hostId);
+    }
 
     /**
      * Attempts to register a new player in the lobby.
      * Enforces case-insensitive username uniqueness.
+     * Accurately assigns host role based on designatedHostUsername or first player fallback.
      */
     public synchronized PlayerInfo addPlayer(String id, String username) throws LobbyException {
         if (gameInProgress) {
@@ -32,32 +57,41 @@ public class Lobby {
             }
         }
 
-        boolean isFirst = players.isEmpty();
-        if (isFirst) {
-            this.hostId = id;
+        boolean isHost;
+        if (designatedHostUsername != null && !designatedHostUsername.isBlank()) {
+            isHost = trimmed.equalsIgnoreCase(designatedHostUsername.trim());
+            if (isHost) {
+                this.hostId = id;
+            }
+        } else {
+            isHost = players.isEmpty();
+            if (isHost) {
+                this.hostId = id;
+            }
         }
 
-        PlayerInfo player = new PlayerInfo(id, trimmed, isFirst);
+        PlayerInfo player = new PlayerInfo(id, trimmed, isHost, isHost);
         players.put(id, player);
         return player;
     }
 
     /**
-     * Unregisters a player and promotes a new host if the original host disconnects.
+     * Unregisters a player and promotes a new host only if no designated host was specified.
      */
     public synchronized PlayerInfo removePlayer(String id) {
         PlayerInfo removed = players.remove(id);
         if (removed != null && id.equals(hostId)) {
-            // Elect the next player as host
-            if (!players.isEmpty()) {
-                String nextHostId = players.keySet().iterator().next();
-                this.hostId = nextHostId;
-                PlayerInfo newHost = players.get(nextHostId);
-                newHost.setHost(true);
-                newHost.setReady(true);
-                System.out.println("[Lobby] Host reassigned to: " + newHost.getUsername());
-            } else {
-                this.hostId = null;
+            this.hostId = null;
+            if (designatedHostUsername == null || designatedHostUsername.isBlank()) {
+                // Elect the next player as host only in ad-hoc non-designated lobbies
+                if (!players.isEmpty()) {
+                    String nextHostId = players.keySet().iterator().next();
+                    this.hostId = nextHostId;
+                    PlayerInfo newHost = players.get(nextHostId);
+                    newHost.setHost(true);
+                    newHost.setReady(true);
+                    System.out.println("[Lobby] Host reassigned to: " + newHost.getUsername());
+                }
             }
         }
         return removed;
@@ -66,7 +100,12 @@ public class Lobby {
     public synchronized void toggleReady(String id) {
         PlayerInfo player = players.get(id);
         if (player != null) {
-            player.setReady(!player.isReady());
+            // Host is always considered ready; non-host players toggle
+            if (id.equals(hostId)) {
+                player.setReady(true);
+            } else {
+                player.setReady(!player.isReady());
+            }
         }
     }
 
@@ -82,11 +121,15 @@ public class Lobby {
 
     /**
      * Validates that all prerequisites to start a match are satisfied:
-     * 1. Requester must be Host.
-     * 2. Minimum of 2 players required.
-     * 3. All non-host players must have toggled Ready.
+     * 1. Host must be present in the lobby.
+     * 2. Requester must be Host.
+     * 3. Minimum of 2 players required.
+     * 4. All players in the lobby must have toggled Ready.
      */
     public synchronized void validateCanStart(String requesterId) throws LobbyException {
+        if (!isHostPresent()) {
+            throw new LobbyException("Cannot start: The game host is not currently in the lobby.");
+        }
         if (!requesterId.equals(hostId)) {
             throw new LobbyException("Only the lobby host can start the game.");
         }
@@ -98,6 +141,18 @@ public class Lobby {
                 throw new LobbyException("Cannot start: Player '" + player.getUsername() + "' is not ready.");
             }
         }
+    }
+
+    public synchronized boolean canStartGame() {
+        if (!isHostPresent() || players.size() < 2) {
+            return false;
+        }
+        for (PlayerInfo p : players.values()) {
+            if (!p.isReady()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public synchronized String kickPlayer(String requesterId, String targetUsername) throws LobbyException {
@@ -126,7 +181,11 @@ public class Lobby {
     }
 
     public synchronized List<PlayerInfo> getPlayerList() {
-        return new ArrayList<>(players.values());
+        List<PlayerInfo> list = new ArrayList<>(players.size());
+        for (PlayerInfo p : players.values()) {
+            list.add(p.copy());
+        }
+        return list;
     }
 
     public synchronized int getPlayerCount() {

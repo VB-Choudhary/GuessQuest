@@ -161,6 +161,9 @@ public class NetworkLobbyIntegrationTest {
         assertTrue(endInfo.getSecretAnswer().equals(secretAnswer), "Secret answer must match server target");
         assertTrue(endInfo.getLeaderboardSnapshot() != null, "Leaderboard snapshot must be attached");
         System.out.println("[Test 5 PASS] Number mode full round completed.");
+
+        // Allow all client listeners to finish consuming round end messages before starting next test
+        Thread.sleep(600);
     }
 
     private static void testWordModeRound(GameServer server, GameClient c1, GameClient c2, GameClient c3) throws Exception {

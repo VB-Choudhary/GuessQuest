@@ -150,6 +150,7 @@ public class GameClient {
             return;
         }
         try {
+            out.reset();
             out.writeObject(message);
             out.flush();
         } catch (IOException e) {
@@ -177,8 +178,12 @@ public class GameClient {
         return connected;
     }
 
-    public PlayerInfo getLocalPlayer() {
+    public synchronized PlayerInfo getLocalPlayer() {
         return localPlayer;
+    }
+
+    public synchronized void setLocalPlayer(PlayerInfo localPlayer) {
+        this.localPlayer = localPlayer;
     }
 
     public String getUsername() {
